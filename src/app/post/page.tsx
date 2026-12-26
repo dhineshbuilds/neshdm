@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkles, Send, Loader2, CheckCircle2, AlertCircle, Image as ImageIcon } from "lucide-react";
+import { Sparkles, Send, Loader2, CheckCircle2, AlertCircle, Image as ImageIcon, Film } from "lucide-react";
 import { getPreviewImageUrl } from "@/lib/drive";
 
 const PLATFORMS = [
@@ -13,7 +13,9 @@ const PLATFORMS = [
 ];
 
 export default function PostCreatorPage() {
+  const [mediaType, setMediaType] = useState<"IMAGE" | "REELS">("IMAGE");
   const [imageUrl, setImageUrl] = useState("");
+  const [coverUrl, setCoverUrl] = useState("");
   const [topic, setTopic] = useState("");
   const [tone, setTone] = useState("engaging and concise");
   const [caption, setCaption] = useState("");
@@ -59,13 +61,13 @@ export default function PostCreatorPage() {
       const res = await fetch("/api/instagram/publish", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageUrl, caption, hashtags, pin }),
+        body: JSON.stringify({ mediaType, imageUrl, coverUrl, caption, hashtags, pin }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Publish failed.");
       setResult({
         type: "ok",
-        message: `Published live to Instagram! Media ID: ${data.mediaId}`,
+        message: `${mediaType === "REELS" ? "Reel" : "Post"} published live to Instagram! Media ID: ${data.mediaId}`,
       });
     } catch (err) {
       setResult({ type: "err", message: err instanceof Error ? err.message : "Publish error." });
@@ -101,8 +103,37 @@ export default function PostCreatorPage() {
       <div className="grid lg:grid-cols-5 gap-6">
         <form onSubmit={handlePublish} className="lg:col-span-3 space-y-4">
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 space-y-4">
+            <div className="inline-flex rounded-xl border border-zinc-800 bg-zinc-950 p-1 gap-1">
+              <button
+                type="button"
+                onClick={() => setMediaType("IMAGE")}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition ${
+                  mediaType === "IMAGE"
+                    ? "bg-pink-500/20 text-pink-300 border border-pink-500/40"
+                    : "text-zinc-400 hover:text-zinc-200 border border-transparent"
+                }`}
+              >
+                <ImageIcon className="h-3.5 w-3.5" />
+                Image Post
+              </button>
+              <button
+                type="button"
+                onClick={() => setMediaType("REELS")}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium transition ${
+                  mediaType === "REELS"
+                    ? "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40"
+                    : "text-zinc-400 hover:text-zinc-200 border border-transparent"
+                }`}
+              >
+                <Film className="h-3.5 w-3.5" />
+                Reel (Video)
+              </button>
+            </div>
+
             <div className="space-y-2">
-              <label className="block text-sm font-medium">Google Drive Image Link</label>
+              <label className="block text-sm font-medium">
+                {mediaType === "REELS" ? "Google Drive Video Link (.mp4)" : "Google Drive Image Link"}
+              </label>
               <input
                 type="url"
                 required
@@ -115,6 +146,21 @@ export default function PostCreatorPage() {
                 Set sharing to <strong className="text-zinc-300">Anyone with the link → Viewer</strong>. Drive links convert automatically.
               </p>
             </div>
+
+            {mediaType === "REELS" && (
+              <div className="space-y-2">
+                <label className="block text-sm font-medium">
+                  Reel Cover Image Link <span className="text-zinc-500 font-normal">(optional Google Drive URL)</span>
+                </label>
+                <input
+                  type="url"
+                  placeholder="https://drive.google.com/file/d/.../view?usp=sharing"
+                  value={coverUrl}
+                  onChange={(e) => setCoverUrl(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm outline-none focus:border-fuchsia-500"
+                />
+              </div>
+            )}
 
             <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
@@ -211,7 +257,13 @@ export default function PostCreatorPage() {
               className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-fuchsia-600 via-pink-600 to-amber-500 hover:opacity-95 text-white font-semibold py-3 text-sm transition disabled:opacity-50"
             >
               {publishing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              {publishing ? "Publishing to Instagram..." : "Publish to Instagram"}
+              {publishing
+                ? mediaType === "REELS"
+                  ? "Processing & Publishing Reel..."
+                  : "Publishing to Instagram..."
+                : mediaType === "REELS"
+                  ? "Publish Reel to Instagram"
+                  : "Publish Post to Instagram"}
             </button>
           </div>
         </form>
@@ -225,15 +277,33 @@ export default function PostCreatorPage() {
                 <p className="text-zinc-500">Live Preview</p>
               </div>
             </div>
-            <div className="aspect-square bg-zinc-950 flex items-center justify-center">
-              {imageUrl && /^https?:\/\//i.test(imageUrl) ? (
+            <div className={`${mediaType === "REELS" ? "aspect-[9/16] max-h-[480px] mx-auto" : "aspect-square"} bg-zinc-950 flex items-center justify-center relative`}>
+              {mediaType === "REELS" ? (
+                coverUrl && /^https?:\/\//i.test(coverUrl) ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={getPreviewImageUrl(coverUrl)} alt="Reel cover preview" className="w-full h-full object-cover" />
+                ) : imageUrl && /^https?:\/\//i.test(imageUrl) ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={getPreviewImageUrl(imageUrl)} alt="Reel preview" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="text-center text-zinc-600 text-xs flex flex-col items-center gap-2">
+                    <Film className="h-8 w-8" />
+                    <span>Paste a Drive video link to preview Reel</span>
+                  </div>
+                )
+              ) : imageUrl && /^https?:\/\//i.test(imageUrl) ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={getPreviewImageUrl(imageUrl)} alt="Post preview" className="w-full h-full object-cover" />
               ) : (
                 <div className="text-center text-zinc-600 text-xs flex flex-col items-center gap-2">
                   <ImageIcon className="h-8 w-8" />
-                  <span>Paste an image URL to preview</span>
+                  <span>Paste an image link to preview</span>
                 </div>
+              )}
+              {mediaType === "REELS" && (
+                <span className="absolute top-2.5 right-2.5 rounded-full bg-black/70 border border-white/15 px-2.5 py-0.5 text-[10px] font-medium text-white">
+                  REEL
+                </span>
               )}
             </div>
             <div className="p-3.5 text-sm space-y-1.5">

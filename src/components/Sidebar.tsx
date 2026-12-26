@@ -57,10 +57,6 @@ export function Sidebar() {
       </nav>
 
       <div className="hidden md:flex flex-col gap-3 mt-auto">
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-xs text-zinc-400">
-          <p className="font-medium text-zinc-200 mb-1">24/7 Vercel Mode</p>
-          <p>Works even when your laptop is shut down. AI fallback: Gemini → Groq → OpenRouter.</p>
-        </div>
         <button
           onClick={handleLogout}
           className="flex items-center justify-center gap-2 rounded-lg border border-zinc-800 hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-300 px-3 py-2 text-xs font-medium text-zinc-400 transition"

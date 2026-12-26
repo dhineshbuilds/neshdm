@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Send, MessageSquareHeart, Settings, LogOut } from "lucide-react";
+import { Send, FolderOpen, MessageSquareHeart, Settings, LogOut } from "lucide-react";
 
 const navItems = [
   { href: "/post", label: "Post Creator", icon: Send },
+  { href: "/media", label: "Media Library", icon: FolderOpen },
   { href: "/autodm", label: "Auto-DM Rules", icon: MessageSquareHeart },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

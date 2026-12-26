@@ -8,8 +8,9 @@ export async function GET() {
       accessTokenSet: Boolean(process.env.META_ACCESS_TOKEN),
       webhookVerifyTokenSet: Boolean(process.env.META_WEBHOOK_VERIFY_TOKEN),
     },
-    security: {
-      adminPinSet: Boolean(process.env.ADMIN_PIN),
+    drive: {
+      apiKeySet: Boolean(process.env.GOOGLE_DRIVE_API_KEY),
+      folderIdSet: Boolean(process.env.GOOGLE_DRIVE_FOLDER_ID),
     },
   });
 }

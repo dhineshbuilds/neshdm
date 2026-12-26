@@ -60,3 +60,31 @@ export function getDriveVideoPreviewUrl(raw: string): string | null {
 
   return null;
 }
+
+/**
+ * Extracts a Google Drive folder ID from either a full folder URL or a raw ID.
+ */
+export function extractDriveFolderId(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+
+  const folderMatch = trimmed.match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([a-zA-Z0-9_-]+)/i);
+  if (folderMatch?.[1]) return folderMatch[1];
+
+  const queryMatch = trimmed.match(/drive\.google\.com\/open\?[^#]*\bid=([a-zA-Z0-9_-]+)/i);
+  if (queryMatch?.[1]) return queryMatch[1];
+
+  return trimmed;
+}
+
+export interface DriveMediaFile {
+  id: string;
+  name: string;
+  mimeType: string;
+  kind: "video" | "image";
+  size: number | null;
+  modifiedTime: string | null;
+  shareUrl: string;
+  thumbnailUrl: string;
+  durationMillis: number | null;
+}

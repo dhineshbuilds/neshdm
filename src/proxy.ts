@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { COOKIE_NAME, verifySessionToken } from "@/lib/auth";
 
-const PROTECTED_PAGES = ["/dashboard", "/post", "/autodm", "/settings"];
-const PROTECTED_APIS = ["/api/instagram/", "/api/rules", "/api/status", "/api/auth/change-password"];
+const PROTECTED_PAGES = ["/dashboard", "/post", "/media", "/autodm", "/settings"];
+const PROTECTED_APIS = ["/api/drive/", "/api/instagram/", "/api/rules", "/api/status", "/api/auth/change-password"];
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -37,5 +37,5 @@ export async function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/post/:path*", "/autodm/:path*", "/api/:path*"],
+  matcher: ["/dashboard/:path*", "/post/:path*", "/media/:path*", "/autodm/:path*", "/settings/:path*", "/api/:path*"],
 };

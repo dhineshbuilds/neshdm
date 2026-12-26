@@ -5,7 +5,6 @@ function getSecret(): string {
   return (
     process.env.SESSION_SECRET ||
     process.env.ADMIN_PASSWORD ||
-    process.env.ADMIN_PIN ||
     "neshdm-dev-fallback-secret-change-in-env"
   );
 }
@@ -13,7 +12,7 @@ function getSecret(): string {
 const g = globalThis as typeof globalThis & { __neshdmPasswordOverride?: string };
 
 export function getAdminSecret(): string {
-  return g.__neshdmPasswordOverride || process.env.ADMIN_PASSWORD || process.env.ADMIN_PIN || "1234";
+  return g.__neshdmPasswordOverride || process.env.ADMIN_PASSWORD || "1234";
 }
 
 export function setRuntimePassword(newPassword: string): void {

@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Send, Loader2, CheckCircle2, AlertCircle, Image as ImageIcon, Film } from "lucide-react";
-import { getDriveVideoPreviewUrl, getPreviewImageUrl } from "@/lib/drive";
+import { Send, Loader2, CheckCircle2, AlertCircle, Image as ImageIcon, Film, FolderOpen } from "lucide-react";
+import { getDriveVideoPreviewUrl, getPreviewImageUrl, type DriveMediaFile } from "@/lib/drive";
+import { DrivePickerModal } from "@/components/DrivePickerModal";
 
 const PLATFORMS = [
   { id: "instagram", label: "Instagram", live: true },
@@ -22,10 +23,36 @@ export default function PostCreatorPage() {
   const [loadedPreviewKey, setLoadedPreviewKey] = useState<string | null>(null);
   const [caption, setCaption] = useState("");
   const [hashtags, setHashtags] = useState("");
-  const [pin, setPin] = useState("");
 
   const [publishing, setPublishing] = useState(false);
   const [result, setResult] = useState<{ type: "ok" | "err"; message: string } | null>(null);
+  const [pickerTarget, setPickerTarget] = useState<"media" | "cover" | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const t = params.get("type");
+    const m = params.get("media");
+    if (t === "REELS" || t === "IMAGE") {
+      setMediaType(t);
+    }
+    if (m) {
+      setImageUrl(m);
+      setDebouncedImageUrl(m);
+    }
+  }, []);
+
+  function handleSelectFromDrive(file: DriveMediaFile) {
+    if (pickerTarget === "cover") {
+      setCoverUrl(file.shareUrl);
+      setDebouncedCoverUrl(file.shareUrl);
+      setReelPreviewTab("cover");
+      return;
+    }
+    setMediaType(file.kind === "video" ? "REELS" : "IMAGE");
+    setImageUrl(file.shareUrl);
+    setDebouncedImageUrl(file.shareUrl);
+    setReelPreviewTab("video");
+  }
 
   useEffect(() => {
     const trimmed = imageUrl.trim();
@@ -78,7 +105,7 @@ export default function PostCreatorPage() {
       const res = await fetch("/api/instagram/publish", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mediaType, imageUrl, coverUrl, caption, hashtags, pin }),
+        body: JSON.stringify({ mediaType, imageUrl, coverUrl, caption, hashtags }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Publish failed.");
@@ -148,9 +175,19 @@ export default function PostCreatorPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="block text-sm font-medium">
-                {mediaType === "REELS" ? "Google Drive Video Link (.mp4)" : "Google Drive Image Link"}
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-sm font-medium">
+                  {mediaType === "REELS" ? "Google Drive Video Link (.mp4)" : "Google Drive Image Link"}
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setPickerTarget("media")}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-pink-500/40 bg-pink-500/10 hover:bg-pink-500/20 text-pink-300 px-2.5 py-1 text-xs font-medium transition"
+                >
+                  <FolderOpen className="h-3.5 w-3.5" />
+                  Pick from Drive
+                </button>
+              </div>
               <input
                 type="url"
                 required
@@ -166,9 +203,19 @@ export default function PostCreatorPage() {
 
             {mediaType === "REELS" && (
               <div className="space-y-2">
-                <label className="block text-sm font-medium">
-                  Reel Cover Image Link <span className="text-zinc-500 font-normal">(optional Google Drive URL)</span>
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-sm font-medium">
+                    Reel Cover Image Link <span className="text-zinc-500 font-normal">(optional Google Drive URL)</span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setPickerTarget("cover")}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-fuchsia-500/40 bg-fuchsia-500/10 hover:bg-fuchsia-500/20 text-fuchsia-300 px-2.5 py-1 text-xs font-medium transition"
+                  >
+                    <FolderOpen className="h-3.5 w-3.5" />
+                    Pick Cover
+                  </button>
+                </div>
                 <input
                   type="url"
                   placeholder="https://drive.google.com/file/d/.../view?usp=sharing"
@@ -198,17 +245,6 @@ export default function PostCreatorPage() {
                 placeholder="#automation #ai #buildinpublic"
                 value={hashtags}
                 onChange={(e) => setHashtags(e.target.value)}
-                className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm outline-none focus:border-pink-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1.5">Admin PIN</label>
-              <input
-                type="password"
-                placeholder="Enter ADMIN_PIN (if configured)"
-                value={pin}
-                onChange={(e) => setPin(e.target.value)}
                 className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm outline-none focus:border-pink-500"
               />
             </div>
@@ -379,6 +415,20 @@ export default function PostCreatorPage() {
           </div>
         </div>
       </div>
+
+      <DrivePickerModal
+        open={pickerTarget !== null}
+        defaultFilter={
+          pickerTarget === "cover"
+            ? "image"
+            : mediaType === "REELS"
+              ? "video"
+              : "image"
+        }
+        title={pickerTarget === "cover" ? "Pick Reel Cover from Drive" : "Pick Media from Google Drive"}
+        onClose={() => setPickerTarget(null)}
+        onSelect={handleSelectFromDrive}
+      />
     </div>
   );
 }

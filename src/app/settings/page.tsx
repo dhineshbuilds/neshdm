@@ -9,8 +9,9 @@ interface StatusData {
     accessTokenSet: boolean;
     webhookVerifyTokenSet: boolean;
   };
-  security: {
-    adminPinSet: boolean;
+  drive: {
+    apiKeySet: boolean;
+    folderIdSet: boolean;
   };
 }
 
@@ -177,7 +178,8 @@ export default function SettingsPage() {
           <StatusPill ok={Boolean(status?.meta.igUserIdSet)} label="Instagram User ID (IG_USER_ID)" />
           <StatusPill ok={Boolean(status?.meta.accessTokenSet)} label="Meta Access Token (META_ACCESS_TOKEN)" />
           <StatusPill ok={Boolean(status?.meta.webhookVerifyTokenSet)} label="Webhook Verify Token" />
-          <StatusPill ok={Boolean(status?.security.adminPinSet)} label="Admin Publish PIN (ADMIN_PIN)" />
+          <StatusPill ok={Boolean(status?.drive.apiKeySet)} label="Drive API Key (GOOGLE_DRIVE_API_KEY)" />
+          <StatusPill ok={Boolean(status?.drive.folderIdSet)} label="Drive Folder ID (GOOGLE_DRIVE_FOLDER_ID)" />
         </div>
       </section>
     </div>

@@ -34,12 +34,6 @@ export async function POST(req: NextRequest) {
     const coverUrl = normalizeImageUrl(String(body.coverUrl || ""));
     const caption = String(body.caption || "").trim();
     const hashtags = String(body.hashtags || "").trim();
-    const pin = String(body.pin || "").trim();
-
-    const expectedPin = process.env.ADMIN_PIN;
-    if (expectedPin && pin !== expectedPin) {
-      return NextResponse.json({ error: "Invalid Admin PIN." }, { status: 401 });
-    }
 
     if (!mediaUrl || !/^https:\/\/.+/i.test(mediaUrl)) {
       return NextResponse.json(

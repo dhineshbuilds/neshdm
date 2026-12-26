@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { addRule, deleteRule, listRules, toggleRule } from "@/lib/store";
+import { addRule, deleteRule, listRules, toggleRule, type CtaButton } from "@/lib/store";
 
 export async function GET() {
   return NextResponse.json({ rules: listRules() });
@@ -15,15 +15,42 @@ export async function POST(req: NextRequest) {
 
     if (!name || !keyword || !dmMessage) {
       return NextResponse.json(
-        { error: "Name, keyword, and DM message are required." },
+        { error: "Name, keyword, and final DM message are required." },
         { status: 400 }
       );
     }
 
+    const rawButtons = Array.isArray(body.ctaButtons) ? body.ctaButtons : [];
+    const ctaButtons: CtaButton[] = rawButtons
+      .slice(0, 3)
+      .map((b: Record<string, unknown>) => ({
+        label: String(b?.label || "").trim().slice(0, 20),
+        url: String(b?.url || "").trim(),
+      }))
+      .filter((b: CtaButton) => b.label && /^https?:\/\//i.test(b.url));
+
     const rule = addRule({
       name,
       keyword,
+      mediaId: body.mediaId ? String(body.mediaId).trim() : null,
+      mediaCaption: body.mediaCaption ? String(body.mediaCaption).trim() : undefined,
+      mediaThumbnail: body.mediaThumbnail ? String(body.mediaThumbnail).trim() : undefined,
+      mediaType: body.mediaType ? String(body.mediaType).trim() : undefined,
+      openerEnabled: Boolean(body.openerEnabled),
+      openerMessage:
+        String(body.openerMessage || "").trim() ||
+        "Hey there! I'm so happy you're here, thanks so much for your interest 😊\n\nClick below and I'll send you the link in just a sec ✨",
+      openerButtonLabel: String(body.openerButtonLabel || "Send me the link").trim().slice(0, 20),
+      followGateEnabled: Boolean(body.followGateEnabled),
+      followGateMessage:
+        String(body.followGateMessage || "").trim() ||
+        "Hey! It seems you haven't followed me yet 😊\n\nHit the follow button on my profile, then tap 'I'm following' below to get your link 💫",
+      followGateProfileUrl: String(body.followGateProfileUrl || "").trim(),
+      followGateConfirmLabel: String(body.followGateConfirmLabel || "I'm following ✅")
+        .trim()
+        .slice(0, 20),
       dmMessage,
+      ctaButtons,
       publicReply,
       enabled: true,
     });

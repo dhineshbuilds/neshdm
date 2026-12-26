@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Lock, CheckCircle2, AlertCircle, XCircle, Loader2, ShieldCheck } from "lucide-react";
+import { Lock, CheckCircle2, AlertCircle, XCircle, Loader2, ShieldCheck, Copy, Check } from "lucide-react";
 
 interface StatusData {
   meta: {
@@ -40,6 +40,18 @@ export default function SettingsPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<{ type: "ok" | "err"; message: string } | null>(null);
+  const [webhookUrl, setWebhookUrl] = useState("/api/webhooks/instagram");
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setWebhookUrl(`${window.location.origin}/api/webhooks/instagram`);
+  }, []);
+
+  function handleCopyWebhook() {
+    navigator.clipboard.writeText(webhookUrl);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
+  }
 
   useEffect(() => {
     fetch("/api/status")
@@ -183,6 +195,29 @@ export default function SettingsPage() {
           <StatusPill ok={Boolean(status?.drive.folderIdSet)} label="Drive Folder ID (GOOGLE_DRIVE_FOLDER_ID)" />
           <StatusPill ok={Boolean(status?.drive.uploadReady)} label="Drive Direct Upload (OAuth)" />
         </div>
+      </section>
+
+      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-6 space-y-2.5">
+        <h2 className="font-semibold text-sm">Meta Webhook Callback URL</h2>
+        <div className="flex items-center gap-2">
+          <code className="flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs text-emerald-400 overflow-x-auto">
+            {webhookUrl}
+          </code>
+          <button
+            type="button"
+            onClick={handleCopyWebhook}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 px-3 py-2 text-xs font-medium transition shrink-0"
+          >
+            {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? "Copied" : "Copy"}
+          </button>
+        </div>
+        <p className="text-xs text-zinc-500">
+          In Meta Developer Dashboard → Webhooks → Instagram → subscribe to{" "}
+          <code className="text-zinc-300">comments</code> and{" "}
+          <code className="text-zinc-300">messages</code> using your{" "}
+          <code className="text-zinc-300">META_WEBHOOK_VERIFY_TOKEN</code>.
+        </p>
       </section>
     </div>
   );

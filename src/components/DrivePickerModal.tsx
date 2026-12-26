@@ -50,6 +50,7 @@ export function DrivePickerModal({
   const [missing, setMissing] = useState<string[]>([]);
   const [filter, setFilter] = useState<"all" | "video" | "image">(defaultFilter);
   const [search, setSearch] = useState("");
+  const [failedThumbs, setFailedThumbs] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setFilter(defaultFilter);
@@ -214,13 +215,28 @@ export function DrivePickerModal({
                   className="group text-left rounded-xl border border-zinc-800 hover:border-pink-500/60 bg-zinc-900/50 overflow-hidden transition flex flex-col"
                 >
                   <div className="aspect-[4/5] w-full bg-zinc-950 relative overflow-hidden flex items-center justify-center">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={file.thumbnailUrl}
-                      alt={file.name}
-                      loading="lazy"
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                    />
+                    {failedThumbs[file.id] ? (
+                      <div className="w-full h-full bg-gradient-to-br from-zinc-900 via-zinc-950 to-zinc-900 flex flex-col items-center justify-center gap-2 p-3 text-center">
+                        <div className="h-10 w-10 rounded-xl bg-zinc-800/80 border border-zinc-700/60 flex items-center justify-center">
+                          {file.kind === "video" ? (
+                            <Film className="h-5 w-5 text-pink-400" />
+                          ) : (
+                            <ImageIcon className="h-5 w-5 text-zinc-400" />
+                          )}
+                        </div>
+                        <span className="text-[10px] text-zinc-500">Preview unavailable</span>
+                      </div>
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={file.thumbnailUrl}
+                        alt={file.name}
+                        loading="lazy"
+                        referrerPolicy="no-referrer"
+                        onError={() => setFailedThumbs((prev) => ({ ...prev, [file.id]: true }))}
+                        className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                      />
+                    )}
                     <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-black/70 border border-white/15 px-2 py-0.5 text-[10px] font-medium text-white">
                       {file.kind === "video" ? <Film className="h-2.5 w-2.5" /> : <ImageIcon className="h-2.5 w-2.5" />}
                       {file.kind === "video" ? "VIDEO" : "IMAGE"}

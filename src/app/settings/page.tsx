@@ -12,6 +12,7 @@ interface StatusData {
   drive: {
     apiKeySet: boolean;
     folderIdSet: boolean;
+    uploadReady: boolean;
   };
 }
 
@@ -180,6 +181,7 @@ export default function SettingsPage() {
           <StatusPill ok={Boolean(status?.meta.webhookVerifyTokenSet)} label="Webhook Verify Token" />
           <StatusPill ok={Boolean(status?.drive.apiKeySet)} label="Drive API Key (GOOGLE_DRIVE_API_KEY)" />
           <StatusPill ok={Boolean(status?.drive.folderIdSet)} label="Drive Folder ID (GOOGLE_DRIVE_FOLDER_ID)" />
+          <StatusPill ok={Boolean(status?.drive.uploadReady)} label="Drive Direct Upload (OAuth)" />
         </div>
       </section>
     </div>

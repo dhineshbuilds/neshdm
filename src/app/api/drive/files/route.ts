@@ -7,6 +7,7 @@ interface RawDriveFile {
   mimeType: string;
   size?: string;
   modifiedTime?: string;
+  thumbnailLink?: string;
   videoMediaMetadata?: {
     durationMillis?: string;
   };
@@ -40,7 +41,7 @@ export async function GET() {
 
     const params = new URLSearchParams({
       q: query,
-      fields: "files(id,name,mimeType,size,modifiedTime,videoMediaMetadata)",
+      fields: "files(id,name,mimeType,size,modifiedTime,thumbnailLink,videoMediaMetadata)",
       orderBy: "modifiedTime desc",
       pageSize: "100",
       supportsAllDrives: "true",
@@ -68,7 +69,7 @@ export async function GET() {
       size: f.size ? Number(f.size) : null,
       modifiedTime: f.modifiedTime || null,
       shareUrl: `https://drive.google.com/file/d/${f.id}/view?usp=sharing`,
-      thumbnailUrl: `https://drive.google.com/thumbnail?id=${f.id}&sz=w720`,
+      thumbnailUrl: f.thumbnailLink || `https://drive.google.com/thumbnail?id=${f.id}&sz=w720`,
       durationMillis: f.videoMediaMetadata?.durationMillis
         ? Number(f.videoMediaMetadata.durationMillis)
         : null,

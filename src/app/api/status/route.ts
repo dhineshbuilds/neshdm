@@ -11,6 +11,11 @@ export async function GET() {
     drive: {
       apiKeySet: Boolean(process.env.GOOGLE_DRIVE_API_KEY),
       folderIdSet: Boolean(process.env.GOOGLE_DRIVE_FOLDER_ID),
+      uploadReady: Boolean(
+        process.env.GOOGLE_CLIENT_ID &&
+          process.env.GOOGLE_CLIENT_SECRET &&
+          process.env.GOOGLE_REFRESH_TOKEN
+      ),
     },
   });
 }

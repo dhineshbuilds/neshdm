@@ -68,10 +68,11 @@ function LoginForm() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                Email <span className="text-zinc-500">(optional unless ADMIN_EMAIL is set)</span>
+                Email
               </label>
               <input
                 type="email"
+                required
                 autoComplete="email"
                 placeholder="you@example.com"
                 value={email}
@@ -82,13 +83,13 @@ function LoginForm() {
 
             <div>
               <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                Admin Password / PIN
+                Password
               </label>
               <input
                 type="password"
                 required
                 autoComplete="current-password"
-                placeholder="Enter ADMIN_PASSWORD or ADMIN_PIN"
+                placeholder="Enter your password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm outline-none focus:border-pink-500"
@@ -111,10 +112,6 @@ function LoginForm() {
               {loading ? "Signing in..." : "Sign In"}
             </button>
           </form>
-
-          <p className="text-[11px] text-center text-zinc-500">
-            Sessions are signed with HMAC-SHA256 and stored in an HttpOnly cookie (7 days).
-          </p>
         </div>
       </div>
     </div>

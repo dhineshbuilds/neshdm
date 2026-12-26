@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import { normalizeImageUrl } from "@/lib/drive";
 
 const GRAPH_VERSION = "v27.0";
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const imageUrl = String(body.imageUrl || "").trim();
+    const imageUrl = normalizeImageUrl(String(body.imageUrl || ""));
     const caption = String(body.caption || "").trim();
     const hashtags = String(body.hashtags || "").trim();
     const pin = String(body.pin || "").trim();

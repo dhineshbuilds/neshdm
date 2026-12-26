@@ -1,18 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Lock, CheckCircle2, AlertCircle, XCircle, Loader2, ShieldCheck, Sparkles } from "lucide-react";
+import { Lock, CheckCircle2, AlertCircle, XCircle, Loader2, ShieldCheck } from "lucide-react";
 
 interface StatusData {
   meta: {
     igUserIdSet: boolean;
     accessTokenSet: boolean;
     webhookVerifyTokenSet: boolean;
-  };
-  ai: {
-    geminiSet: boolean;
-    groqSet: boolean;
-    openrouterSet: boolean;
   };
   security: {
     adminPinSet: boolean;
@@ -183,18 +178,6 @@ export default function SettingsPage() {
           <StatusPill ok={Boolean(status?.meta.accessTokenSet)} label="Meta Access Token (META_ACCESS_TOKEN)" />
           <StatusPill ok={Boolean(status?.meta.webhookVerifyTokenSet)} label="Webhook Verify Token" />
           <StatusPill ok={Boolean(status?.security.adminPinSet)} label="Admin Publish PIN (ADMIN_PIN)" />
-        </div>
-
-        <div className="pt-2">
-          <div className="flex items-center gap-2 mb-3 text-sm text-zinc-300 font-medium">
-            <Sparkles className="h-4 w-4 text-amber-400" />
-            AI Fallback Chain
-          </div>
-          <div className="grid md:grid-cols-3 gap-3">
-            <StatusPill ok={Boolean(status?.ai.geminiSet)} label="1. Gemini Flash" />
-            <StatusPill ok={Boolean(status?.ai.groqSet)} label="2. GroqCloud" />
-            <StatusPill ok={Boolean(status?.ai.openrouterSet)} label="3. OpenRouter :free" />
-          </div>
         </div>
       </section>
     </div>

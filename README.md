@@ -1,6 +1,6 @@
 # NeshDM (24/7 Vercel-Only Next.js App)
 
-A free, 24/7 dashboard for **Instagram Autoposting**, **Auto-DM keyword replies**, and **3-tier AI captions** (`Gemini → Groq → OpenRouter`) — no n8n or laptop uptime required.
+A free, 24/7 dashboard for **Instagram Autoposting** and **Auto-DM keyword replies** — no n8n or laptop uptime required.
 
 ## 1. Local development
 Copy `.env.example` to `.env.local` and fill in your keys:

@@ -3,7 +3,6 @@ import {
   ArrowRight,
   MessageSquareHeart,
   Send,
-  Sparkles,
   ShieldCheck,
   Zap,
   Globe,
@@ -23,15 +22,9 @@ const FEATURES = [
     color: "text-fuchsia-400 bg-fuchsia-500/10",
   },
   {
-    icon: Sparkles,
-    title: "3-Tier AI Caption Fallback",
-    desc: "Never hit a rate limit. Automatic failover across Gemini Flash → GroqCloud → OpenRouter keeps caption generation fast and free.",
-    color: "text-amber-400 bg-amber-500/10",
-  },
-  {
     icon: ShieldCheck,
     title: "Protected Private Access",
-    desc: "Signed HttpOnly session cookies guard your dashboard, AI endpoints, and publish actions while keeping Meta webhooks live.",
+    desc: "Signed HttpOnly session cookies guard your dashboard and publish actions while keeping Meta webhooks live.",
     color: "text-emerald-400 bg-emerald-500/10",
   },
 ];
@@ -82,7 +75,7 @@ export default function LandingPage() {
 
           <p className="max-w-2xl mx-auto text-zinc-400 text-base md:text-lg leading-relaxed">
             <strong className="text-zinc-200">NeshDM</strong> is your private social automation studio for{" "}
-            Instagram autoposting, keyword Auto-DM triggers, and free 3-tier AI captions — online even when your laptop is off.
+            Instagram autoposting and keyword Auto-DM triggers — online even when your laptop is off.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -106,7 +99,7 @@ export default function LandingPage() {
 
       {/* Features */}
       <section id="features" className="max-w-6xl mx-auto px-5 pb-20 w-full">
-        <div className="grid sm:grid-cols-2 gap-4">
+        <div className="grid sm:grid-cols-3 gap-4">
           {FEATURES.map((f) => {
             const Icon = f.icon;
             return (

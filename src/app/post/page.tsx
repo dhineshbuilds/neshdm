@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Sparkles, Send, Loader2, CheckCircle2, AlertCircle, Image as ImageIcon } from "lucide-react";
+import { Sparkles, Send, Loader2, CheckCircle2, AlertCircle, Image as ImageIcon, Upload } from "lucide-react";
 
 const PLATFORMS = [
   { id: "instagram", label: "Instagram", live: true },
@@ -20,9 +20,34 @@ export default function PostCreatorPage() {
   const [pin, setPin] = useState("");
 
   const [generating, setGenerating] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [aiInfo, setAiInfo] = useState<string | null>(null);
   const [result, setResult] = useState<{ type: "ok" | "err"; message: string } | null>(null);
+
+  async function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setResult(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Image upload failed.");
+      setImageUrl(data.url);
+      setResult({ type: "ok", message: "Image uploaded and ready to publish!" });
+    } catch (err) {
+      setResult({ type: "err", message: err instanceof Error ? err.message : "Upload error." });
+    } finally {
+      setUploading(false);
+      e.target.value = "";
+    }
+  }
 
   async function handleGenerateAi() {
     if (!topic.trim()) {
@@ -100,18 +125,35 @@ export default function PostCreatorPage() {
       <div className="grid lg:grid-cols-5 gap-6">
         <form onSubmit={handlePublish} className="lg:col-span-3 space-y-4">
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5 space-y-4">
-            <div>
-              <label className="block text-sm font-medium mb-1.5">Public HTTPS Cover Image URL</label>
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <label className="block text-sm font-medium">Cover Image</label>
+                <label className="inline-flex items-center gap-1.5 cursor-pointer rounded-lg border border-pink-500/40 bg-pink-500/15 hover:bg-pink-500/25 text-pink-300 px-3 py-1.5 text-xs font-medium transition">
+                  {uploading ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Upload className="h-3.5 w-3.5" />
+                  )}
+                  {uploading ? "Uploading..." : "Upload Image"}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleFileUpload}
+                    disabled={uploading}
+                    className="sr-only"
+                  />
+                </label>
+              </div>
               <input
                 type="url"
                 required
-                placeholder="https://res.cloudinary.com/.../cover.jpg"
+                placeholder="Or paste public HTTPS URL (https://res.cloudinary.com/.../cover.jpg)"
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
                 className="w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-2.5 text-sm outline-none focus:border-pink-500"
               />
-              <p className="text-xs text-zinc-500 mt-1">
-                Meta downloads the image from this public HTTPS URL (Cloudinary Free or Vercel Blob works great).
+              <p className="text-xs text-zinc-500">
+                Upload JPG/PNG/WEBP (max 8 MB) or paste a public HTTPS URL.
               </p>
             </div>
 

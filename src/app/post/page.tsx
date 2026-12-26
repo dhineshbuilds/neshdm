@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Sparkles, Send, Loader2, CheckCircle2, AlertCircle, Image as ImageIcon, Film } from "lucide-react";
-import { getPreviewImageUrl } from "@/lib/drive";
+import { getDriveVideoPreviewUrl, getPreviewImageUrl } from "@/lib/drive";
 
 const PLATFORMS = [
   { id: "instagram", label: "Instagram", live: true },
@@ -16,6 +16,7 @@ export default function PostCreatorPage() {
   const [mediaType, setMediaType] = useState<"IMAGE" | "REELS">("IMAGE");
   const [imageUrl, setImageUrl] = useState("");
   const [coverUrl, setCoverUrl] = useState("");
+  const [reelPreviewTab, setReelPreviewTab] = useState<"video" | "cover">("video");
   const [topic, setTopic] = useState("");
   const [tone, setTone] = useState("engaging and concise");
   const [caption, setCaption] = useState("");
@@ -270,21 +271,60 @@ export default function PostCreatorPage() {
 
         <div className="lg:col-span-2">
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 overflow-hidden sticky top-6">
-            <div className="flex items-center gap-2.5 p-3.5 border-b border-zinc-800">
-              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-fuchsia-500 to-amber-400" />
-              <div className="text-xs">
-                <p className="font-semibold text-zinc-100">dhinesh.builds</p>
-                <p className="text-zinc-500">Live Preview</p>
+            <div className="flex items-center justify-between gap-2 p-3.5 border-b border-zinc-800">
+              <div className="flex items-center gap-2.5">
+                <div className="h-8 w-8 rounded-full bg-gradient-to-br from-fuchsia-500 to-amber-400" />
+                <div className="text-xs">
+                  <p className="font-semibold text-zinc-100">dhinesh.builds</p>
+                  <p className="text-zinc-500">Live Preview</p>
+                </div>
               </div>
+              {mediaType === "REELS" && coverUrl && (
+                <div className="inline-flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5 text-[10px]">
+                  <button
+                    type="button"
+                    onClick={() => setReelPreviewTab("video")}
+                    className={`px-2 py-1 rounded-md transition ${
+                      reelPreviewTab === "video" ? "bg-zinc-800 text-white" : "text-zinc-400"
+                    }`}
+                  >
+                    Video
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setReelPreviewTab("cover")}
+                    className={`px-2 py-1 rounded-md transition ${
+                      reelPreviewTab === "cover" ? "bg-zinc-800 text-white" : "text-zinc-400"
+                    }`}
+                  >
+                    Cover
+                  </button>
+                </div>
+              )}
             </div>
-            <div className={`${mediaType === "REELS" ? "aspect-[9/16] max-h-[480px] mx-auto" : "aspect-square"} bg-zinc-950 flex items-center justify-center relative`}>
+            <div className={`${mediaType === "REELS" ? "aspect-[9/16] max-h-[520px] w-full" : "aspect-square w-full"} bg-zinc-950 flex items-center justify-center relative`}>
               {mediaType === "REELS" ? (
-                coverUrl && /^https?:\/\//i.test(coverUrl) ? (
+                reelPreviewTab === "cover" && coverUrl && /^https?:\/\//i.test(coverUrl) ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={getPreviewImageUrl(coverUrl)} alt="Reel cover preview" className="w-full h-full object-cover" />
                 ) : imageUrl && /^https?:\/\//i.test(imageUrl) ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={getPreviewImageUrl(imageUrl)} alt="Reel preview" className="w-full h-full object-cover" />
+                  getDriveVideoPreviewUrl(imageUrl) ? (
+                    <iframe
+                      src={getDriveVideoPreviewUrl(imageUrl)!}
+                      title="Reel video preview"
+                      className="w-full h-full border-0"
+                      allow="autoplay; fullscreen"
+                      allowFullScreen
+                    />
+                  ) : (
+                    <video
+                      src={imageUrl}
+                      controls
+                      playsInline
+                      poster={coverUrl ? getPreviewImageUrl(coverUrl) : undefined}
+                      className="w-full h-full object-contain bg-black"
+                    />
+                  )
                 ) : (
                   <div className="text-center text-zinc-600 text-xs flex flex-col items-center gap-2">
                     <Film className="h-8 w-8" />
@@ -301,7 +341,7 @@ export default function PostCreatorPage() {
                 </div>
               )}
               {mediaType === "REELS" && (
-                <span className="absolute top-2.5 right-2.5 rounded-full bg-black/70 border border-white/15 px-2.5 py-0.5 text-[10px] font-medium text-white">
+                <span className="pointer-events-none absolute top-2.5 right-2.5 rounded-full bg-black/70 border border-white/15 px-2.5 py-0.5 text-[10px] font-medium text-white">
                   REEL
                 </span>
               )}

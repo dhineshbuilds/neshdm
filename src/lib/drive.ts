@@ -7,13 +7,11 @@ export function normalizeImageUrl(raw: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return "";
 
-  // Match https://drive.google.com/file/d/<FILE_ID>/...
   const fileMatch = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
   if (fileMatch?.[1]) {
     return `https://drive.google.com/uc?export=download&id=${fileMatch[1]}`;
   }
 
-  // Match https://drive.google.com/open?id=<FILE_ID> or uc?id=<FILE_ID>
   const queryMatch = trimmed.match(/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([a-zA-Z0-9_-]+)/i);
   if (queryMatch?.[1]) {
     return `https://drive.google.com/uc?export=download&id=${queryMatch[1]}`;
@@ -40,4 +38,25 @@ export function getPreviewImageUrl(raw: string): string {
   }
 
   return trimmed;
+}
+
+/**
+ * Returns an embeddable player URL for Google Drive videos,
+ * or null for non-Drive URLs (which can use a native <video> tag).
+ */
+export function getDriveVideoPreviewUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  const fileMatch = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+  if (fileMatch?.[1]) {
+    return `https://drive.google.com/file/d/${fileMatch[1]}/preview`;
+  }
+
+  const queryMatch = trimmed.match(/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([a-zA-Z0-9_-]+)/i);
+  if (queryMatch?.[1]) {
+    return `https://drive.google.com/file/d/${queryMatch[1]}/preview`;
+  }
+
+  return null;
 }

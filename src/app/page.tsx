@@ -58,7 +58,7 @@ export default function HomePage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Welcome to AutoDM Studio</h1>
+        <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Welcome to NeshDM</h1>
         <p className="text-zinc-400 mt-1 text-sm md:text-base">
           Your 24/7 Vercel-ready hub for Instagram autoposting, Auto-DM keyword rules, and AI captions.
         </p>

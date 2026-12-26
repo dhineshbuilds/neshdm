@@ -20,7 +20,7 @@ export function Sidebar() {
           <Sparkles className="h-5 w-5" />
         </div>
         <div>
-          <p className="font-semibold text-sm text-zinc-100 leading-tight">AutoDM Studio</p>
+          <p className="font-semibold text-sm text-zinc-100 leading-tight">NeshDM</p>
           <p className="text-xs text-zinc-400">Dhinesh.builds</p>
         </div>
       </div>

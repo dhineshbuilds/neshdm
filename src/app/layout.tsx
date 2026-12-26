@@ -6,7 +6,7 @@ import { Sidebar } from "@/components/Sidebar";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "AutoDM Studio — Instagram Autoposter & Auto-DM",
+  title: "NeshDM — Instagram Autoposter & Auto-DM",
   description: "24/7 Vercel-hosted dashboard for Instagram autoposting, Auto-DM rules, and AI caption fallback.",
 };
 

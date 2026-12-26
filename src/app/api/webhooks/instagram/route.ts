@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { findMatchingRule, getRuleById, type AutoDmRule } from "@/lib/store";
+import { findMatchingRule, getRuleById, incrementRuleTriggers, type AutoDmRule } from "@/lib/store";
 
 const GRAPH_VERSION = "v27.0";
 
@@ -139,7 +139,7 @@ export async function POST(req: NextRequest) {
         // Ignore our own replies
         if (!commentId || fromId === igUserId) continue;
 
-        const rule = findMatchingRule(text, mediaId);
+        const rule = await findMatchingRule(text, mediaId);
         if (!rule) continue;
 
         let messagePayload: Record<string, unknown>;
@@ -177,7 +177,7 @@ export async function POST(req: NextRequest) {
           );
         }
 
-        rule.triggersCount += 1;
+        await incrementRuleTriggers(rule.id);
         actions.push({
           source: `comment:${commentId}`,
           rule: rule.name,
@@ -198,7 +198,7 @@ export async function POST(req: NextRequest) {
 
         if (postbackPayload.startsWith("OPENER:")) {
           const ruleId = postbackPayload.slice("OPENER:".length);
-          const rule = getRuleById(ruleId);
+          const rule = await getRuleById(ruleId);
           if (!rule || !rule.enabled) continue;
 
           let messagePayload: Record<string, unknown>;
@@ -225,7 +225,7 @@ export async function POST(req: NextRequest) {
           });
         } else if (postbackPayload.startsWith("FOLLOW_CHECK:")) {
           const ruleId = postbackPayload.slice("FOLLOW_CHECK:".length);
-          const rule = getRuleById(ruleId);
+          const rule = await getRuleById(ruleId);
           if (!rule || !rule.enabled) continue;
 
           const isFollowing = await checkIsFollowing(senderId, accessToken);

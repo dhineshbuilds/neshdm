@@ -17,5 +17,8 @@ export async function GET() {
           process.env.GOOGLE_REFRESH_TOKEN
       ),
     },
+    database: {
+      neonSet: Boolean(process.env.DATABASE_URL),
+    },
   });
 }

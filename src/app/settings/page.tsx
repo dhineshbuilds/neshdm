@@ -14,6 +14,9 @@ interface StatusData {
     folderIdSet: boolean;
     uploadReady: boolean;
   };
+  database: {
+    neonSet: boolean;
+  };
 }
 
 function StatusPill({ ok, label }: { ok: boolean; label: string }) {
@@ -194,6 +197,7 @@ export default function SettingsPage() {
           <StatusPill ok={Boolean(status?.drive.apiKeySet)} label="Drive API Key (GOOGLE_DRIVE_API_KEY)" />
           <StatusPill ok={Boolean(status?.drive.folderIdSet)} label="Drive Folder ID (GOOGLE_DRIVE_FOLDER_ID)" />
           <StatusPill ok={Boolean(status?.drive.uploadReady)} label="Drive Direct Upload (OAuth)" />
+          <StatusPill ok={Boolean(status?.database.neonSet)} label="Neon Postgres (DATABASE_URL)" />
         </div>
       </section>
 

@@ -2,7 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { addRule, deleteRule, listRules, toggleRule, type CtaButton } from "@/lib/store";
 
 export async function GET() {
-  return NextResponse.json({ rules: listRules() });
+  try {
+    return NextResponse.json({ rules: await listRules() });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to load rules." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -29,7 +36,7 @@ export async function POST(req: NextRequest) {
       }))
       .filter((b: CtaButton) => b.label && /^https?:\/\//i.test(b.url));
 
-    const rule = addRule({
+    const rule = await addRule({
       name,
       keyword,
       mediaId: body.mediaId ? String(body.mediaId).trim() : null,
@@ -68,7 +75,7 @@ export async function PATCH(req: NextRequest) {
   try {
     const body = await req.json();
     const id = String(body.id || "").trim();
-    const updated = toggleRule(id);
+    const updated = await toggleRule(id);
     if (!updated) {
       return NextResponse.json({ error: "Rule not found." }, { status: 404 });
     }
@@ -82,9 +89,16 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const id = req.nextUrl.searchParams.get("id") || "";
-  if (!id || !deleteRule(id)) {
-    return NextResponse.json({ error: "Rule not found." }, { status: 404 });
+  try {
+    const id = req.nextUrl.searchParams.get("id") || "";
+    if (!id || !(await deleteRule(id))) {
+      return NextResponse.json({ error: "Rule not found." }, { status: 404 });
+    }
+    return NextResponse.json({ deleted: true });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to delete rule." },
+      { status: 500 }
+    );
   }
-  return NextResponse.json({ deleted: true });
 }

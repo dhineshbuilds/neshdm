@@ -10,8 +10,14 @@ function getSecret(): string {
   );
 }
 
+const g = globalThis as typeof globalThis & { __neshdmPasswordOverride?: string };
+
 export function getAdminSecret(): string {
-  return process.env.ADMIN_PASSWORD || process.env.ADMIN_PIN || "1234";
+  return g.__neshdmPasswordOverride || process.env.ADMIN_PASSWORD || process.env.ADMIN_PIN || "1234";
+}
+
+export function setRuntimePassword(newPassword: string): void {
+  g.__neshdmPasswordOverride = newPassword;
 }
 
 function toBase64Url(bytes: Uint8Array): string {

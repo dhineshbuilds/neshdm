@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { COOKIE_NAME, verifySessionToken } from "@/lib/auth";
 
-const PROTECTED_PAGES = ["/dashboard", "/post", "/autodm"];
-const PROTECTED_APIS = ["/api/ai/", "/api/instagram/", "/api/rules", "/api/status"];
+const PROTECTED_PAGES = ["/dashboard", "/post", "/autodm", "/settings"];
+const PROTECTED_APIS = ["/api/ai/", "/api/instagram/", "/api/rules", "/api/status", "/api/auth/change-password"];
 
 export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;

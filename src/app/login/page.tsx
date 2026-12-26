@@ -8,7 +8,7 @@ import { Lock, Loader2, AlertCircle, ArrowLeft } from "lucide-react";
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get("next") || "/dashboard";
+  const nextPath = searchParams.get("next") || "/post";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,7 +27,7 @@ function LoginForm() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Invalid credentials.");
-      router.push(nextPath.startsWith("/") ? nextPath : "/dashboard");
+      router.push(nextPath.startsWith("/") ? nextPath : "/post");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Login failed.");

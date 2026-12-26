@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Send, MessageSquareHeart, LogOut } from "lucide-react";
+import { Send, MessageSquareHeart, Settings, LogOut } from "lucide-react";
 
 const navItems = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/post", label: "Post Creator", icon: Send },
   { href: "/autodm", label: "Auto-DM Rules", icon: MessageSquareHeart },
+  { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 export function Sidebar() {
@@ -22,7 +22,7 @@ export function Sidebar() {
 
   return (
     <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-zinc-800 bg-zinc-950/80 p-4 flex flex-col gap-6">
-      <Link href="/dashboard" className="flex items-center gap-2.5 px-2 pt-1">
+      <Link href="/post" className="flex items-center gap-2.5 px-2 pt-1">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/neshdm-icon.png"

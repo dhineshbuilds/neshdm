@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Send, MessageSquareHeart, Sparkles } from "lucide-react";
+import { LayoutDashboard, Send, MessageSquareHeart } from "lucide-react";
 
 const navItems = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
@@ -16,9 +16,12 @@ export function Sidebar() {
   return (
     <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-zinc-800 bg-zinc-950/80 p-4 flex flex-col gap-6">
       <div className="flex items-center gap-2.5 px-2 pt-1">
-        <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-fuchsia-500 via-pink-500 to-amber-400 flex items-center justify-center text-white shadow-lg shadow-pink-500/20">
-          <Sparkles className="h-5 w-5" />
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/neshdm-icon.png"
+          alt="NeshDM icon"
+          className="h-9 w-9 rounded-xl shadow-lg shadow-pink-500/20 object-cover"
+        />
         <div>
           <p className="font-semibold text-sm text-zinc-100 leading-tight">NeshDM</p>
           <p className="text-xs text-zinc-400">Dhinesh.builds</p>
